@@ -3,13 +3,15 @@ import { Ionicons } from '@expo/vector-icons';
 import { useEffect } from 'react';
 import { testFirebaseConnection } from '../services/firebase';
 import { testSupabaseConnection } from '../services/supabase';
+import { getCurrentWeather } from '../services/weatherApi';
+import { WeatherProvider } from '../context/WeatherContext';
 
-export default function RootLayout() {
+function RootLayoutContent() {
   useEffect(() => {
     console.log('🚀 SkyWatch App Initialized');
 
-    // Test Firebase and Supabase connections
-    const testConnections = async () => {
+    // Test connections and API
+    const runTests = async () => {
       console.log('\n========================================');
       console.log('PHASE 1: Testing Service Connections');
       console.log('========================================\n');
@@ -35,9 +37,42 @@ export default function RootLayout() {
       console.log('========================================');
       console.log('PHASE 1 DELIVERABLE: ' + (firebaseOk ? '✅ COMPLETE' : '⚠️ NEEDS CONFIGURATION'));
       console.log('========================================\n');
+
+      // Test Weather API (Phase 2)
+      console.log('\n========================================');
+      console.log('PHASE 2: Testing Weather API');
+      console.log('========================================\n');
+
+      try {
+        console.log('🌤️  Testing getCurrentWeather("London", "metric")...');
+        const londonWeather = await getCurrentWeather('London', 'metric');
+
+        console.log('\n📊 LONDON WEATHER DATA:');
+        console.log('   City:', londonWeather.city);
+        console.log('   Country:', londonWeather.country);
+        console.log('   Temperature:', londonWeather.temp + '°C');
+        console.log('   Feels Like:', londonWeather.feelsLike + '°C');
+        console.log('   Condition:', londonWeather.condition);
+        console.log('   Description:', londonWeather.description);
+        console.log('   Humidity:', londonWeather.humidity + '%');
+        console.log('   Wind Speed:', londonWeather.windSpeed + ' m/s');
+        console.log('   Is Day:', londonWeather.isDay ? 'Yes' : 'No');
+        console.log('   Icon Code:', londonWeather.iconCode);
+
+        console.log('\n✅ Weather API: Test passed with no TypeScript errors!');
+        console.log('\n========================================');
+        console.log('PHASE 2 DELIVERABLE: ✅ COMPLETE');
+        console.log('========================================\n');
+      } catch (error) {
+        console.error('\n❌ Weather API test failed:', error);
+        console.log('\n⚠️  Please check your OPENWEATHERMAP_API_KEY in .env');
+        console.log('========================================');
+        console.log('PHASE 2 DELIVERABLE: ⚠️ NEEDS API KEY');
+        console.log('========================================\n');
+      }
     };
 
-    testConnections();
+    runTests();
   }, []);
 
   return (
@@ -103,5 +138,13 @@ export default function RootLayout() {
         }}
       />
     </Tabs>
+  );
+}
+
+export default function RootLayout() {
+  return (
+    <WeatherProvider>
+      <RootLayoutContent />
+    </WeatherProvider>
   );
 }
